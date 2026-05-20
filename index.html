@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graduate Student Well-Being Survey</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #2D6A4F;
+    --primary-light: #E8F5EE;
+    --primary-mid: #52B788;
+    --accent: #1B4332;
+    --text: #1a1a1a;
+    --text-muted: #555;
+    --border: #d0d0d0;
+    --bg: #f7f9f7;
+    --white: #ffffff;
+    --section-bg: #ffffff;
+    --error: #c0392b;
+    --progress-h: 6px;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* Progress bar */
+  #progress-bar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  #progress-track {
+    flex: 1;
+    height: var(--progress-h);
+    background: #e0e0e0;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-mid), var(--primary));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  #progress-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  /* Layout */
+  #survey-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  .survey-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .survey-header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .survey-header p {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Section card */
+  .section-card {
+    background: var(--section-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 28px 24px;
+    margin-bottom: 24px;
+  }
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .section-inst {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  /* Field rows */
+  .field-row {
+    margin-bottom: 16px;
+  }
+  .field-row label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .field-row input[type="text"],
+  .field-row textarea,
+  .field-row select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fafafa;
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+  .field-row input[type="text"]:focus,
+  .field-row textarea:focus,
+  .field-row select:focus {
+    outline: none;
+    border-color: var(--primary-mid);
+    background: var(--white);
+  }
+  .field-row textarea { resize: vertical; min-height: 110px; }
+
+  /* Demographics grid */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 500px) { .demo-grid { grid-template-columns: 1fr; } }
+
+  /* Yes/No table */
+  .yn-table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+  .yn-table th {
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    padding: 4px 8px;
+    color: var(--text-muted);
+    width: 60px;
+  }
+  .yn-table td {
+    font-size: 14px;
+    padding: 10px 8px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+  }
+  .yn-table td:first-child { padding-left: 0; }
+  .yn-table td.radio-cell {
+    text-align: center;
+    width: 60px;
+  }
+  .yn-table tr:last-child td { border-bottom: none; }
+
+  /* Likert / scale table */
+  .scale-wrap { overflow-x: auto; margin-bottom: 4px; }
+  .scale-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 480px;
+  }
+  .scale-table th {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    padding: 6px 4px 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .scale-table th:first-child { text-align: left; min-width: 180px; }
+  .scale-table td {
+    font-size: 14px;
+    padding: 10px 4px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+    text-align: center;
+  }
+  .scale-table td:first-child {
+    text-align: left;
+    padding-left: 0;
+    padding-right: 12px;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .scale-table tr:last-child td { border-bottom: none; }
+  .scale-table tr:hover { background: #fafffe; }
+
+  /* Radio buttons */
+  input[type="radio"] {
+    width: 18px; height: 18px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* Submit area */
+  .submit-area {
+    text-align: center;
+    padding: 16px 0;
+  }
+  .submit-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 16px 48px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .submit-btn:hover { background: var(--accent); }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: #999; cursor: not-allowed; }
+
+  /* Status messages */
+  #status-msg {
+    margin-top: 16px;
+    font-size: 15px;
+    min-height: 24px;
+  }
+  .msg-success { color: var(--primary); font-weight: 600; }
+  .msg-error { color: var(--error); }
+
+  /* Thank you screen */
+  #thankyou {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  #thankyou h2 { font-size: 26px; color: var(--accent); margin-bottom: 12px; }
+  #thankyou p { font-size: 16px; color: var(--text-muted); max-width: 420px; margin: 0 auto; line-height: 1.7; }
+
+  /* Config notice */
+  .config-notice {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #795548;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+  .config-notice strong { color: #5d4037; }
+  .config-notice code {
+    background: #fff3cd;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 12px;
+    font-family: monospace;
+  }
+
+  .subsection { margin-top: 24px; padding-top: 20px; border-top: 1px solid #eee; }
+  .subsection-title { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .subsection-inst { font-size: 13px; color: var(--text-muted); font-style: italic; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<div id="progress-bar-wrap">
+  <div id="progress-track"><div id="progress-fill"></div></div>
+  <div id="progress-label">0% complete</div>
+</div>
+
+<div id="survey-wrap">
+  <div class="survey-header">
+    <h1>Graduate Student Well-Being Survey</h1>
+    <p>Your responses are confidential and will only be used for research purposes. Please answer as honestly as you can.</p>
+  </div>
+
+  <!-- ⚙️ SETUP NOTICE — remove once configured -->
+  
+  <form id="survey-form" novalidate>
+
+    <!-- DEMOGRAPHICS -->
+    <div class="section-card">
+      <div class="section-title">Participant Information</div>
+      <div class="section-inst">Please fill in the following demographic details.</div>
+
+      <div class="demo-grid">
+        <div class="field-row" style="grid-column: 1/-1">
+          <label for="q_name">Name</label>
+          <input type="text" id="q_name" name="name" placeholder="Your full name">
+        </div>
+        <div class="field-row">
+          <label for="q_gender">Gender</label>
+          <input type="text" id="q_gender" name="gender" placeholder="Your gender">
+        </div>
+        <div class="field-row">
+          <label for="q_age">Age</label>
+          <input type="text" id="q_age" name="age" placeholder="Your age">
+        </div>
+        <div class="field-row" style="grid-column: 1/-1">
+          <label for="q_race">Race / Ethnicity</label>
+          <input type="text" id="q_race" name="race_ethnicity" placeholder="Your race/ethnicity">
+        </div>
+        <div class="field-row">
+          <label for="q_program">Program</label>
+          <input type="text" id="q_program" name="program" placeholder="Your program">
+        </div>
+        <div class="field-row">
+          <label for="q_year">Year in Program</label>
+          <input type="text" id="q_year" name="year_in_program" placeholder="e.g. 2nd year">
+        </div>
+      </div>
+
+      <div class="subsection">
+        <table class="yn-table">
+          <thead>
+            <tr>
+              <th style="text-align:left; font-size:13px; color:var(--text); font-weight:600; padding-left:0">Question</th>
+              <th>Yes</th><th>No</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Are you a U.S. citizen or permanent resident?</td>
+              <td class="radio-cell"><input type="radio" name="us_citizen" value="Yes"></td>
+              <td class="radio-cell"><input type="radio" name="us_citizen" value="No"></td>
+            </tr>
+            <tr>
+              <td>Are you the first in your immediate family to attend graduate school?</td>
+              <td class="radio-cell"><input type="radio" name="first_gen" value="Yes"></td>
+              <td class="radio-cell"><input type="radio" name="first_gen" value="No"></td>
+            </tr>
+            <tr>
+              <td>Have you ever served in the military?</td>
+              <td class="radio-cell"><input type="radio" name="military" value="Yes"></td>
+              <td class="radio-cell"><input type="radio" name="military" value="No"></td>
+            </tr>
+            <tr>
+              <td>Are you a parent or caregiver?</td>
+              <td class="radio-cell"><input type="radio" name="caregiver" value="Yes"></td>
+              <td class="radio-cell"><input type="radio" name="caregiver" value="No"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">Post-Graduation Plans</div>
+        <div class="field-row">
+          <label>When I graduate, I plan to seek employment:</label>
+          <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;">
+            <label style="font-weight:400; display:flex; align-items:center; gap:6px; cursor:pointer"><input type="radio" name="employment_plan" value="Within Academia"> Within Academia</label>
+            <label style="font-weight:400; display:flex; align-items:center; gap:6px; cursor:pointer"><input type="radio" name="employment_plan" value="In a role my degree qualifies me for"> In a role my degree qualifies me for</label>
+            <label style="font-weight:400; display:flex; align-items:center; gap:6px; cursor:pointer"><input type="radio" name="employment_plan" value="Both"> Both</label>
+            <label style="font-weight:400; display:flex; align-items:center; gap:6px; cursor:pointer"><input type="radio" name="employment_plan" value="None"> None</label>
+          </div>
+        </div>
+        <div class="field-row">
+          <label>When I graduate, I would consider pursuing further education:</label>
+          <div style="display:flex; gap:12px; margin-top:8px; flex-wrap:wrap;">
+            <label style="font-weight:400; display:flex; align-items:center; gap:6px; cursor:pointer"><input type="radio" name="further_edu" value="Yes"> Yes</label>
+            <label style="font-weight:400; display:flex; align-items:center; gap:6px; cursor:pointer"><input type="radio" name="further_edu" value="No"> No</label>
+            <label style="font-weight:400; display:flex; align-items:center; gap:6px; cursor:pointer"><input type="radio" name="further_edu" value="Maybe"> Maybe</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PART 1: Satisfaction with Life -->
+    <div class="section-card">
+      <div class="section-title">Part 1: Satisfaction With Life</div>
+      <div class="section-inst">Indicate your level of agreement with each statement.</div>
+      <div class="scale-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Strongly<br>Disagree</th><th>Disagree</th><th>Slightly<br>Disagree</th><th>Neutral</th><th>Slightly<br>Agree</th><th>Agree</th><th>Strongly<br>Agree</th>
+            </tr>
+          </thead>
+          <tbody id="swls-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PART 2: Depression (CESD-R) -->
+    <div class="section-card">
+      <div class="section-title">Part 2: Depression (CESD-R)</div>
+      <div class="section-inst">Indicate how often you experienced each of the following in the <strong>past week</strong>.</div>
+      <div class="scale-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Not at all<br>(0 days)</th><th>1–2 days</th><th>3–4 days</th><th>5–7 days</th><th>Nearly<br>every day</th>
+            </tr>
+          </thead>
+          <tbody id="cesd-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PART 2.5: Anxiety (GAD-7) -->
+    <div class="section-card">
+      <div class="section-title">Part 2.5: Anxiety (GAD-7)</div>
+      <div class="section-inst">Over the <strong>past 2 weeks</strong>, how often have you been bothered by the following?</div>
+      <div class="scale-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Not at all</th><th>Several days</th><th>More than<br>half the days</th><th>Nearly<br>every day</th>
+            </tr>
+          </thead>
+          <tbody id="gad-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PART 3: Perceived Stress -->
+    <div class="section-card">
+      <div class="section-title">Part 3: Perceived Stress Scale</div>
+      <div class="section-inst">In the <strong>last month</strong>, how often have you…</div>
+      <div class="scale-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Never</th><th>Almost<br>Never</th><th>Sometimes</th><th>Fairly<br>Often</th><th>Very<br>Often</th>
+            </tr>
+          </thead>
+          <tbody id="pss-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PART 4: Basic Needs & Health -->
+    <div class="section-card">
+      <div class="section-title">Part 4: Basic Needs &amp; Health</div>
+      <div class="section-inst">Indicate your level of agreement with each statement.</div>
+      <div class="scale-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Strongly<br>Disagree</th><th>Disagree</th><th>Slightly<br>Disagree</th><th>Neutral</th><th>Slightly<br>Agree</th><th>Agree</th><th>Strongly<br>Agree</th>
+            </tr>
+          </thead>
+          <tbody id="basic-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PART 4.5: Food Security -->
+    <div class="section-card">
+      <div class="section-title">Food Security (USDA – Past 12 Months)</div>
+      <div class="section-inst">The following questions are about the food you have eaten in the past 12 months and whether you were able to afford the food you need.</div>
+
+      <table class="scale-table" style="margin-bottom:16px">
+        <thead><tr><th></th><th>Often true</th><th>Sometimes<br>true</th><th>Never true</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>A. The food I bought just didn't last and I didn't have money to get more</td>
+            <td><input type="radio" name="food_A" value="Often true"></td>
+            <td><input type="radio" name="food_A" value="Sometimes true"></td>
+            <td><input type="radio" name="food_A" value="Never true"></td>
+          </tr>
+          <tr>
+            <td>B. I couldn't afford to eat balanced meals</td>
+            <td><input type="radio" name="food_B" value="Often true"></td>
+            <td><input type="radio" name="food_B" value="Sometimes true"></td>
+            <td><input type="radio" name="food_B" value="Never true"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table class="scale-table" style="margin-bottom:16px">
+        <thead><tr><th></th><th>Almost every<br>month</th><th>Some months</th><th>1–2 months</th><th>No</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>C. I cut the size of my meals or skipped meals because there wasn't enough money for food</td>
+            <td><input type="radio" name="food_C" value="Almost every month"></td>
+            <td><input type="radio" name="food_C" value="Some months"></td>
+            <td><input type="radio" name="food_C" value="1-2 months"></td>
+            <td><input type="radio" name="food_C" value="No"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <table class="yn-table">
+        <thead><tr><th style="text-align:left; font-size:13px; color:var(--text); font-weight:600; padding-left:0">Question</th><th>Yes</th><th>No</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>D. I ate less than I felt I should because there wasn't enough money for food</td>
+            <td class="radio-cell"><input type="radio" name="food_D" value="Yes"></td>
+            <td class="radio-cell"><input type="radio" name="food_D" value="No"></td>
+          </tr>
+          <tr>
+            <td>E. I was hungry but didn't eat because there wasn't enough money for food</td>
+            <td class="radio-cell"><input type="radio" name="food_E" value="Yes"></td>
+            <td class="radio-cell"><input type="radio" name="food_E" value="No"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PART 5: Academic Experience -->
+    <div class="section-card">
+      <div class="section-title">Part 5: Academic Experience</div>
+      <div class="section-inst">Indicate your level of agreement. "I feel I am…"</div>
+      <div class="scale-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Strongly<br>Disagree</th><th>Disagree</th><th>Slightly<br>Disagree</th><th>Neutral</th><th>Slightly<br>Agree</th><th>Agree</th><th>Strongly<br>Agree</th>
+            </tr>
+          </thead>
+          <tbody id="academic-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PART 6: Climate & Belonging -->
+    <div class="section-card">
+      <div class="section-title">Part 6: Climate &amp; Belonging</div>
+      <div class="section-inst">Indicate your level of agreement with each statement.</div>
+      <div class="scale-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Strongly<br>Disagree</th><th>Disagree</th><th>Slightly<br>Disagree</th><th>Neutral</th><th>Slightly<br>Agree</th><th>Agree</th><th>Strongly<br>Agree</th>
+            </tr>
+          </thead>
+          <tbody id="climate-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PART 7: Well-Being Behaviors -->
+    <div class="section-card">
+      <div class="section-title">Part 7: Well-Being Behaviors</div>
+      <div class="section-inst">In the <strong>past week</strong>, on how many days did you…</div>
+      <div class="scale-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th>
+            </tr>
+          </thead>
+          <tbody id="behavior-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PART 8: Social Support -->
+    <div class="section-card">
+      <div class="section-title">Part 8: Social Support</div>
+      <div class="section-inst">Indicate how true each statement is for you.</div>
+      <div class="scale-wrap">
+        <table class="scale-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Definitely<br>False</th><th>Probably<br>False</th><th>Probably<br>True</th><th>Definitely<br>True</th>
+            </tr>
+          </thead>
+          <tbody id="social-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- OPEN-ENDED -->
+    <div class="section-card">
+      <div class="section-title">Open-Ended Questions</div>
+      <div class="section-inst">Please answer in as little or as much detail as you'd like.</div>
+
+      <div class="field-row">
+        <label for="open1">1. What are some of the things you do on a regular basis to maintain your well-being?</label>
+        <textarea id="open1" name="open_wellbeing" placeholder="Your response…"></textarea>
+      </div>
+      <div class="field-row">
+        <label for="open2">2. Is there anything LBC could do to better support your physical or mental health? (Large or small)</label>
+        <textarea id="open2" name="open_support" placeholder="Your response…"></textarea>
+      </div>
+      <div class="field-row">
+        <label for="open3">3. Is there anything else you would like to share about your experience as a graduate student?</label>
+        <textarea id="open3" name="open_other" placeholder="Your response…"></textarea>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button type="submit" class="submit-btn" id="submit-btn">Submit Survey</button>
+      <div id="status-msg"></div>
+    </div>
+
+  </form>
+
+  <div id="thankyou">
+    <h2>Thank you! 🎉</h2>
+    <p>Your responses have been recorded. We appreciate you taking the time to complete this survey.</p>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  QUESTION DATA
+// ============================================================
+const swls = [
+  ["swls_1","1. In most ways my life is close to ideal"],
+  ["swls_2","2. The conditions of my life are excellent"],
+  ["swls_3","3. I am satisfied with my life"],
+  ["swls_4","4. So far I have gotten the important things I want in life"],
+  ["swls_5","5. If I could live my life over, I would change almost nothing"],
+];
+const swls7 = ["Strongly Disagree","Disagree","Slightly Disagree","Neutral","Slightly Agree","Agree","Strongly Agree"];
+
+const cesd = [
+  ["cesd_6","6. I experienced poor appetite"],
+  ["cesd_7","7. I could not shake the blues"],
+  ["cesd_8","8. I had trouble concentrating"],
+  ["cesd_9","9. I felt depressed"],
+  ["cesd_10","10. I experienced restless sleep"],
+  ["cesd_11","11. I felt sad"],
+  ["cesd_12","12. I could not get going"],
+  ["cesd_13","13. Nothing made me happy"],
+  ["cesd_14","14. I felt like a bad person"],
+  ["cesd_15","15. I lost interest in my usual activities"],
+  ["cesd_16","16. I slept much more than usual"],
+  ["cesd_17","17. I felt like I was moving too slowly"],
+  ["cesd_18","18. I felt fidgety"],
+  ["cesd_19","19. I wished I were dead"],
+  ["cesd_20","20. I wanted to hurt myself"],
+  ["cesd_21","21. I felt tired all the time"],
+  ["cesd_22","22. I did not like myself"],
+  ["cesd_23","23. I lost weight without trying to"],
+  ["cesd_24","24. I experienced trouble falling asleep"],
+  ["cesd_25","25. I could not focus on the important things"],
+];
+const cesd5 = ["Not at all (0)","1–2 days","3–4 days","5–7 days","Nearly every day"];
+
+const gad = [
+  ["gad_A","A. Feeling nervous, anxious, or on edge"],
+  ["gad_B","B. Not being able to stop or control worrying"],
+  ["gad_C","C. Worrying too much about different things"],
+  ["gad_D","D. Trouble relaxing"],
+  ["gad_E","E. Being so restless it's hard to sit still"],
+  ["gad_F","F. Becoming easily annoyed or irritable"],
+  ["gad_G","G. Feeling afraid as if something awful might happen"],
+];
+const gad4 = ["Not at all","Several days","More than half the days","Nearly every day"];
+
+const pss = [
+  ["pss_26","26. Been upset because of something that happened unexpectedly"],
+  ["pss_27","27. Felt unable to control the important things in your life"],
+  ["pss_28","28. Felt nervous and stressed"],
+  ["pss_29","29. Felt confident about your ability to handle your personal problems"],
+  ["pss_30","30. Felt that things were going your way"],
+  ["pss_31","31. Found you could not cope with all the things you had to do"],
+  ["pss_32","32. Been able to control irritations in your life"],
+  ["pss_33","33. Felt that you were on top of things"],
+  ["pss_34","34. Been angered because of things outside your control"],
+  ["pss_35","35. Felt that difficulties were piling up so high you could not overcome them"],
+];
+const pss5 = ["Never","Almost Never","Sometimes","Fairly Often","Very Often"];
+
+const basic = [
+  ["basic_26","26. I feel safe where I live"],
+  ["basic_27","27. I am satisfied with my living conditions"],
+  ["basic_28","28. Housing issues weigh on me"],
+  ["basic_29","29. I feel safe on campus"],
+  ["basic_30","30. I am able to get enough sleep"],
+  ["basic_35","35. I am financially confident"],
+  ["basic_36","36. I am able to get by financially"],
+  ["basic_37","37. I am concerned about money"],
+];
+
+const academic = [
+  ["ac_38","38. On track to complete my degree on time"],
+  ["ac_39","39. Prepared for the coursework required"],
+  ["ac_40","40. Positive about my post-graduate career"],
+  ["ac_41","41. Not very engaged by day-to-day work"],
+  ["ac_42","42. I have the resources I need to succeed"],
+  ["ac_43","43. Academic work is meaningful and inspires me"],
+  ["ac_44","44. Academic work stretches and challenges me"],
+  ["ac_45","45. Well prepared and trained by my program"],
+  ["ac_46","46. Work has involved meaningful collaboration"],
+  ["ac_47","47. Satisfied with guidance/mentorship at LBC"],
+  ["ac_48","48. Satisfied with career support"],
+];
+
+const climate = [
+  ["cl_49","49. I am valued by peers"],
+  ["cl_50","50. I am valued by faculty"],
+  ["cl_51","51. I am valued by staff"],
+  ["cl_52","52. I feel a sense of community"],
+  ["cl_53","53. I am part of the graduate student community"],
+  ["cl_54","54. The program feels hostile"],
+  ["cl_55","55. The institution feels hostile"],
+];
+
+const behavior = [
+  ["beh_56","56. A workout or 20+ minutes of exercise"],
+  ["beh_57","57. Hung out with friends"],
+  ["beh_58","58. Worked on a hobby, skill, or talent"],
+  ["beh_59","59. Ate fresh fruits and vegetables"],
+  ["beh_60","60. Skipped one or more meals"],
+  ["beh_61","61. Used alcohol"],
+  ["beh_62","62. Used cannabis"],
+  ["beh_63","63. Used tobacco"],
+];
+const days8 = ["0","1","2","3","4","5","6","7"];
+
+const social = [
+  ["ss_64","64. It is hard to find someone to go on a trip with me"],
+  ["ss_65","65. I have no one to share my deepest worries with"],
+  ["ss_66","66. Someone would help me with chores if I were sick"],
+  ["ss_67","67. I have someone who can advise me about family life"],
+  ["ss_68","68. I have someone to go out with socially (e.g. to a movie)"],
+  ["ss_69","69. I have someone who can offer suggestions for personal problems"],
+  ["ss_70","70. I don't often get invited to do things with others"],
+  ["ss_71","71. It would be hard to find help with my home if I had to go out of town"],
+  ["ss_72","72. I could easily find someone to join me for lunch"],
+  ["ss_73","73. If I were stranded 10 miles from home, I have someone I could call"],
+  ["ss_74","74. It would be hard to find advice if I had a family crisis"],
+  ["ss_75","75. If I moved house, it would be hard to find someone to help me move"],
+];
+const ss4 = ["Definitely False","Probably False","Probably True","Definitely True"];
+
+function buildScaleRows(tbody, items, scaleLabels) {
+  items.forEach(([name, label]) => {
+    const tr = document.createElement('tr');
+    let cells = `<td>${label}</td>`;
+    scaleLabels.forEach((opt, i) => {
+      cells += `<td><input type="radio" name="${name}" value="${opt}" aria-label="${opt}"></td>`;
+    });
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  });
+}
+
+buildScaleRows(document.getElementById('swls-body'), swls, swls7);
+buildScaleRows(document.getElementById('cesd-body'), cesd, cesd5);
+buildScaleRows(document.getElementById('gad-body'), gad, gad4);
+buildScaleRows(document.getElementById('pss-body'), pss, pss5);
+buildScaleRows(document.getElementById('basic-body'), basic, swls7);
+buildScaleRows(document.getElementById('academic-body'), academic, swls7);
+buildScaleRows(document.getElementById('climate-body'), climate, swls7);
+buildScaleRows(document.getElementById('behavior-body'), behavior, days8);
+buildScaleRows(document.getElementById('social-body'), social, ss4);
+
+// ============================================================
+//  PROGRESS BAR
+// ============================================================
+function updateProgress() {
+  const allRadios = document.querySelectorAll('input[type="radio"]');
+  const groups = {};
+  allRadios.forEach(r => { groups[r.name] = groups[r.name] || []; groups[r.name].push(r); });
+  const total = Object.keys(groups).length;
+  const answered = Object.values(groups).filter(g => g.some(r => r.checked)).length;
+  const pct = total > 0 ? Math.round(answered / total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = pct + '% complete';
+}
+document.getElementById('survey-form').addEventListener('change', updateProgress);
+
+// ============================================================
+//  FORM DATA COLLECTION
+// ============================================================
+function collectFormData() {
+  const data = {};
+  const fd = new FormData(document.getElementById('survey-form'));
+  fd.forEach((val, key) => { data[key] = val; });
+  // Text fields
+  document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+    if (el.name) data[el.name] = el.value;
+  });
+  data['submitted_at'] = new Date().toLocaleString();
+  return data;
+}
+
+function formatEmailBody(data) {
+  const lines = [];
+  lines.push('=== GRADUATE STUDENT WELL-BEING SURVEY RESPONSE ===');
+  lines.push('Submitted: ' + data.submitted_at);
+  lines.push('');
+  lines.push('--- PARTICIPANT INFO ---');
+  ['name','gender','age','race_ethnicity','program','year_in_program'].forEach(k => {
+    lines.push(k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()) + ': ' + (data[k]||'—'));
+  });
+  lines.push('');
+  lines.push('--- ALL RESPONSES ---');
+  Object.entries(data).forEach(([k,v]) => {
+    if (!['name','gender','age','race_ethnicity','program','year_in_program','submitted_at'].includes(k)) {
+      lines.push(k.replace(/_/g,' ') + ': ' + (v||'—'));
+    }
+  });
+  return lines.join('\n');
+}
+
+// ============================================================
+//  SUBMISSION
+// ============================================================
+document.getElementById('survey-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submit-btn');
+  const status = document.getElementById('status-msg');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+  status.innerHTML = '';
+
+  const data = collectFormData();
+  let emailOk = false, sheetsOk = false;
+  const errors = [];
+
+  // ── 1. EmailJS ──────────────────────────────────────────
+  // SETUP: Replace the three placeholders below.
+  // Sign up at https://emailjs.com (free tier = 200 emails/month).
+  // Create an Email Service + Email Template.
+  // In your template, add a template variable called {{message}}.
+  const EMAILJS_SERVICE_ID  = 'service_zgyd0sk';
+  const EMAILJS_TEMPLATE_ID = 'template_vkw2hgi';
+  const EMAILJS_PUBLIC_KEY  = 'UFPn4qBzBYezK2E60';
+
+  if (EMAILJS_SERVICE_ID !== 'YOUR_SERVICE_ID') {
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+        to_email: data.name || 'Participant',
+        message: formatEmailBody(data),
+        submitted_at: data.submitted_at,
+        participant_name: data.name || '(not provided)',
+      }, EMAILJS_PUBLIC_KEY);
+      emailOk = true;
+    } catch(err) {
+      console.error('EmailJS error:', err);
+      errors.push('Email notification failed.');
+    }
+  } else {
+    errors.push('EmailJS not configured yet — skipped.');
+  }
+
+  // ── 2. Google Sheets ────────────────────────────────────
+  // SETUP: 
+  //   1. Create a Google Sheet.
+  //   2. In Extensions > Apps Script, paste the following code and deploy as Web App
+  //      (execute as: Me, access: Anyone):
+  //
+  //   function doPost(e) {
+  //     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  //     var data = JSON.parse(e.postData.contents);
+  //     var keys = Object.keys(data);
+  //     if (sheet.getLastRow() === 0) { sheet.appendRow(keys); }
+  //     sheet.appendRow(keys.map(k => data[k]));
+  //     return ContentService.createTextOutput('OK');
+  //   }
+  //
+  //   3. Copy the Web App URL and paste it below.
+  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbymQWEeP9D_V3evSJDTMlqNk6WB1zMO4QTCBrP7f-sTsHYA-4RvdEkTwCiNPi5UDQ7tmw/exec';
+
+  if (GOOGLE_SCRIPT_URL !== 'YOUR_GOOGLE_SCRIPT_URL') {
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      sheetsOk = true;
+    } catch(err) {
+      console.error('Sheets error:', err);
+      errors.push('Google Sheets submission failed.');
+    }
+  } else {
+    errors.push('Google Sheets not configured yet — skipped.');
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Submit Survey';
+
+  const configured = EMAILJS_SERVICE_ID !== 'YOUR_SERVICE_ID' || GOOGLE_SCRIPT_URL !== 'YOUR_GOOGLE_SCRIPT_URL';
+
+  if (!configured) {
+    status.innerHTML = '<span class="msg-error">⚠️ Neither EmailJS nor Google Sheets is configured yet. See the yellow setup box at the top.</span>';
+    return;
+  }
+
+  if (errors.length && !emailOk && !sheetsOk) {
+    status.innerHTML = '<span class="msg-error">Something went wrong. Please try again or contact the researcher.<br>' + errors.join('<br>') + '</span>';
+  } else {
+    document.getElementById('survey-form').style.display = 'none';
+    document.getElementById('thankyou').style.display = 'block';
+    document.getElementById('progress-bar-wrap').style.display = 'none';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+});
+</script>
+
+<!-- EmailJS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  // emailjs.init() is called automatically when send() is invoked with the public key
+</script>
+</body>
+</html>
