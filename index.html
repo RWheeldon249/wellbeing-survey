@@ -265,6 +265,108 @@
     line-height: 1.6;
   }
   .config-notice strong { color: #5d4037; }
+  /* Consent page */
+  #consent-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+  .consent-header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .consent-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .consent-header p {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  .consent-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+  }
+  .consent-card h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .consent-card p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .consent-card p:last-child { margin-bottom: 0; }
+  .consent-card .contact-line {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+  .consent-card a { color: var(--primary); }
+  .consent-check-wrap {
+    background: var(--primary-light);
+    border: 1.5px solid var(--primary-mid);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    cursor: pointer;
+  }
+  .consent-check-wrap input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .consent-check-wrap label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+    line-height: 1.5;
+  }
+  .consent-btn {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s, transform 0.1s;
+    text-align: center;
+  }
+  .consent-btn:hover { background: var(--accent); }
+  .consent-btn:active { transform: scale(0.98); }
+  .consent-btn:disabled { background: #999; cursor: not-allowed; }
+  #consent-error {
+    text-align: center;
+    color: var(--error);
+    font-size: 14px;
+    margin-top: 10px;
+    min-height: 20px;
+  }
+
   .config-notice code {
     background: #fff3cd;
     border-radius: 4px;
@@ -279,6 +381,83 @@
 </style>
 </head>
 <body>
+
+<!-- ===== CONSENT PAGE ===== -->
+<div id="consent-page">
+  <div class="consent-header">
+    <h1>Informed Consent</h1>
+    <p>Please read the following carefully before proceeding to the survey.</p>
+  </div>
+
+  <div class="consent-card">
+    <h2>Research Title</h2>
+    <p>Exploring an Experiential Stress-Reduction Group in Supporting Graduate Students Wellbeing</p>
+  </div>
+
+  <div class="consent-card">
+    <h2>Agreement to Participate</h2>
+    <p>This pilot group is designed to better understand how a structured stress-reduction group may support graduate students experiencing stress and burnout at Lancaster Bible College. This research is being conducted by Rebecca Wheeldon as part of her field placement internship hours and to inform future efforts to support graduate student well-being.</p>
+    <p>For this group, you will be asked to participate in a closed 6-session, bi-weekly group that includes guided stress-reduction activities, experiential exercises, and group discussion. To assess the effects of the group you will be asked to complete brief surveys throughout the process (pre- and post-group).</p>
+    <p>Any information you provide will be held strictly confidential, and at no time will your name be reported or identified with your responses. Participation in this study is completely voluntary, and you are free to withdraw at any time without penalty. By completing this form, you are providing informed consent for the use of your responses in this research.</p>
+  </div>
+
+  <div class="consent-card">
+    <h2>Declaration</h2>
+    <p>I state that I am over 18 years of age, in good physical health, and wish to participate in a research project being conducted by Rebecca (Wheeldon) Hartman (Graduate Student Researcher) &amp; Dr. Day Butcher (Associate Professor and Supervisor) in the Department of Counseling &amp; Social Work at Lancaster Bible College, Lancaster, PA.</p>
+  </div>
+
+  <div class="consent-card">
+    <h2>Purpose</h2>
+    <p>The purpose of this research is to evaluate the effectiveness of a brief, closed, structured stress-reduction group in supporting graduate students experiencing stress and burnout. This study aims to examine whether participation in the group is associated with changes in perceived stress, emotional well-being, and overall functioning. The findings will be used to better understand how group-based interventions may support graduate student mental health and to inform future programming.</p>
+  </div>
+
+  <div class="consent-card">
+    <h2>Procedures</h2>
+    <p>The procedures involve participation in a 6-session, bi-weekly stress-reduction group over the Summer 2026 term. Each session will last approximately 90 minutes and will include structured exercises, experiential activities, and group discussion. I agree to complete brief assessments before and after each session, and longer assessments before the first session and after the final session to measure changes in stress and well-being.</p>
+    <p>Video and audio may be recorded during all group Zoom sessions for further data analysis. Video and audio recordings will be stored within a password protected file and only reviewed by the researchers.</p>
+  </div>
+
+  <div class="consent-card">
+    <h2>Confidentiality</h2>
+    <p>All information collected in this study is confidential to the extent permitted by law. I understand that the data I provide will be grouped with data others provide for reporting and presentation and that my name will not be used.</p>
+  </div>
+
+  <div class="consent-card">
+    <h2>Risks</h2>
+    <p>Some activities and discussions may involve reflecting on personal stress, burnout, or other experiences, which could lead to temporary emotional discomfort. I am free to choose what I share and may decline to participate in any activity or discussion at any time.</p>
+    <p>While the researcher will maintain confidentiality of all data collected, confidentiality within the group setting cannot be guaranteed. Participants will be encouraged to respect the privacy of others; however, the researcher cannot ensure that information shared by participants during group sessions will not be disclosed outside of the group. If participation in the group leads to distress, participants are encouraged to seek additional support.</p>
+  </div>
+
+  <div class="consent-card">
+    <h2>Benefits, Freedom to Withdraw &amp; Ability to Ask Questions</h2>
+    <p>Participation in this study may provide some benefit through learning stress-reduction strategies and engaging in a supportive group environment; however, benefits cannot be guaranteed. I understand that my participation is voluntary, and I am free to withdraw at any time without penalty. I may also ask questions at any time before, during, or after the study.</p>
+  </div>
+
+  <div class="consent-card">
+    <h2>Contact Information</h2>
+    <p class="contact-line">
+      <strong>Researcher:</strong> Rebecca (Wheeldon) Hartman<br>
+      <a href="mailto:rwheeldon@lbc.edu">rwheeldon@lbc.edu</a> &nbsp;|&nbsp; 223-281-4427<br>
+      901 Eden Road, Lancaster, PA 17601
+    </p>
+    <p class="contact-line" style="margin-top:12px">
+      <strong>Supervisor:</strong> Dr. Day Butcher<br>
+      <a href="mailto:dbutcher@lbc.edu">dbutcher@lbc.edu</a> &nbsp;|&nbsp; 717-569-7071 (Ex 5471)<br>
+      901 Eden Road, Lancaster, PA 17601
+    </p>
+  </div>
+
+  <div class="consent-check-wrap" onclick="document.getElementById('consent-cb').click()">
+    <input type="checkbox" id="consent-cb">
+    <label for="consent-cb">I have read and understood the information above. I am over 18 years of age and voluntarily agree to participate in this research.</label>
+  </div>
+
+  <button class="consent-btn" id="consent-btn" onclick="handleConsent()">I Agree &amp; Continue to Survey →</button>
+  <div id="consent-error"></div>
+</div>
+
+<!-- ===== SURVEY (hidden until consent given) ===== -->
+<div id="survey-section" style="display:none">
 
 <div id="progress-bar-wrap">
   <div id="progress-track"><div id="progress-fill"></div></div>
@@ -873,7 +1052,7 @@ document.getElementById('survey-form').addEventListener('submit', async function
   //   }
   //
   //   3. Copy the Web App URL and paste it below.
-  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbymQWEeP9D_V3evSJDTMlqNk6WB1zMO4QTCBrP7f-sTsHYA-4RvdEkTwCiNPi5UDQ7tmw/exec';
+  const GOOGLE_SCRIPT_URL = 'https://docs.google.com/spreadsheets/d/1Zs8UnLKwAaN0PDp33BBw6WixxTv0jy6H8cNSeLC_Biw/edit?gid=0#gid=0';
 
   if (GOOGLE_SCRIPT_URL !== 'YOUR_GOOGLE_SCRIPT_URL') {
     try {
@@ -916,7 +1095,19 @@ document.getElementById('survey-form').addEventListener('submit', async function
 <!-- EmailJS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
-  // emailjs.init() is called automatically when send() is invoked with the public key
+function handleConsent() {
+  const cb = document.getElementById('consent-cb');
+  const err = document.getElementById('consent-error');
+  if (!cb.checked) {
+    err.textContent = 'Please check the box above to confirm you have read and agree to the consent form.';
+    return;
+  }
+  err.textContent = '';
+  document.getElementById('consent-page').style.display = 'none';
+  document.getElementById('survey-section').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 </script>
+</div>
 </body>
 </html>
